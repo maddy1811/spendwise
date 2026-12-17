@@ -106,7 +106,7 @@ Status codes: `200`/`201` success, `400` validation or malformed id/JSON, `404` 
 **Prerequisites:** Node.js 20+ and MongoDB, either running locally on `mongodb://127.0.0.1:27017` or a MongoDB Atlas connection string.
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/maddy1811/spendwise.git
 cd spendwise
 npm run install:all                  # installs root, server and client dependencies
 cp server/.env.example server/.env   # then edit MONGO_URI if needed
