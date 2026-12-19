@@ -134,6 +134,35 @@ describe('GET /api/expenses/summary', () => {
     const res = await request(app).get('/api/expenses/summary').expect(200);
     assert.deepEqual(res.body, { total: 0, count: 0, average: 0, byCategory: [], byMonth: [] });
   });
+
+  it('filters expenses by date range and includes end date', async () => {
+    await Expense.insertMany([
+      { title: 'Before range', amount: 100, category: 'Food', date: new Date('2025-01-15') },
+      { title: 'Start date', amount: 50, category: 'Food', date: new Date('2025-02-01') },
+      { title: 'Middle expense', amount: 75, category: 'Food', date: new Date('2025-02-15') },
+      { title: 'End date (inclusive)', amount: 25, category: 'Food', date: new Date('2025-02-28T18:30:00Z') },
+      { title: 'Day after', amount: 10, category: 'Food', date: new Date('2025-03-01') },
+    ]);
+
+    const res = await request(app)
+      .get('/api/expenses/summary?from=2025-02-01&to=2025-02-28')
+      .expect(200);
+
+    // Only expenses from Feb 1 to Feb 28 (inclusive) should be counted
+    assert.equal(res.body.total, 150); // 50 + 75 + 25
+    assert.equal(res.body.count, 3);
+
+    // End date is inclusive: the expense on Feb 28 IS included
+    assert.deepEqual(res.body.byCategory.map((c) => c.category), ['Food']);
+
+    // byMonth should only have 2025-02 (not 2025-01 or 2025-03)
+    assert.deepEqual(res.body.byMonth.map((m) => m.month), ['2025-02']);
+    // The end-date expense contributes to the February total
+    assert.deepEqual(
+      res.body.byMonth.find((m) => m.month === '2025-02').total,
+      150
+    );
+  });
 });
 
 describe('single expense routes', () => {

@@ -143,37 +143,47 @@ npm test
 - **API integration tests** (`server/tests/expenses.api.test.js`) send real HTTP requests to a real MongoDB test database. They verify the create → read → update → delete workflow, that data is actually saved in MongoDB, filtering, sorting, pagination, aggregation results, and every error path: 400 with field details, malformed JSON, bad ids, 404s, and that invalid updates leave stored data unchanged.
 - **Client tests** (`client/tests`) cover the form's validation rules.
 
-Current result: **25 server tests and 4 client tests passing.**
+Current result: **26 server tests and 4 client tests passing.**
 
 Manual checks: add/edit/delete flows, search while typing, invalid date range, emptying the last page after a delete, and the API being stopped (error banner + Retry).
 
 ### Bugs found and edge cases handled
 
 - **Bug: fixtures broke a model rule.** The aggregation test first used one-letter titles (`'A'`). The model correctly rejected them (minimum 2 characters), so I fixed the fixture. This confirmed that schema validation also applies to `insertMany`.
-- **Edge case: inclusive end date.** Comparing `to=2025-01-31` against midnight would drop expenses on the 31st. A plain date in `to` therefore means "until the end of that day", and a unit test covers it.
+- **Edge case: inclusive end date.** Comparing `to=2025-01-31` against midnight would drop expenses on the 31st. A plain date in `to` therefore means "until the end of that day", and both a unit test and an API test cover it.
 - **Edge case: empty page after delete.** Deleting the only item on the last page would leave an empty list. The app steps back to the last valid page instead.
 
 ## Screenshots
-
-> _Add screenshots to `docs/screenshots/` and they will appear here._
 
 | Dashboard | Editing & validation | Mobile |
 | --- | --- | --- |
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Validation](docs/screenshots/validation.png) | ![Mobile](docs/screenshots/mobile.png) |
 
-Demo video: _link here_
-
 ## AI development experience (Code0)
 
-> _Fill this in with your real Code0 sessions: what you asked, what it produced, what you checked yourself, and what you kept or changed._
+I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) for the work below.
 
-| # | Task | How Code0 helped | What I verified independently | Outcome |
-| --- | --- | --- | --- | --- |
-| 1 | _e.g. Designing the summary aggregation_ | | | |
-| 2 | _e.g. Writing API integration tests_ | | | |
-| 3 | _e.g. Debugging the date-range filter_ | | | |
-| 4 | _e.g. Refactoring the form's error handling_ | | | |
-| 5 | | | | |
+### Task 1: Understanding the summary aggregation
+
+- **What I asked:** to explain `getSummary` step by step, including what `$facet` does and why it is used instead of three separate queries. I then asked what the summary returns for a date range with no expenses.
+- **How Code0 helped:** it found the function, read the controller and the validator it depends on, and walked through the pipeline. For an empty range, it explained that `$group` outputs no documents, so `result.totals` is `[]` and the `|| { total: 0, count: 0, average: 0 }` fallback is what produces the zeros.
+- **How it was checked:** filtering the running app to 1–31 January 2020, a period with no expenses, showed a total of ₹0.00, 0 expenses, no top category and no errors.
+- **Outcome:** no code change was needed. The fallback already handles an empty result, and the API test "returns zeros when there is no data" covers that response.
+
+| Explaining `getSummary` | Empty date range |
+| --- | --- |
+| ![Code0 explaining getSummary](docs/screenshots/code0-1-explain.png) | ![Code0 on an empty date range](docs/screenshots/code0-1-empty-range.png) |
+
+### Task 2: Testing the summary date range
+
+- **What I asked:** to add an integration test for `GET /api/expenses/summary` with `from` and `to`, proving that the end date is inclusive.
+- **How Code0 helped:** it added a test with expenses before, on the edges of, inside and after the range, checked the total, count and months, and ran the test suite.
+- **How it was checked:** the end-of-day logic in `buildDateFilter` was disabled to see whether the test would fail. Code0's version still passed, because its end-date expense was stored at exactly midnight, which is in range even without that logic.
+- **Outcome:** the end-date expense was moved to 18:30 UTC. The test now fails when the logic is disabled and passes when it is restored.
+
+| Prompt and generated test | Result |
+| --- | --- |
+| ![Code0 adding the summary test](docs/screenshots/code0-2-prompt.png) | ![Code0 summary of the new test](docs/screenshots/code0-2-result.png) |
 
 ## Known limitations
 
