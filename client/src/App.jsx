@@ -8,6 +8,7 @@ import SpendingBreakdown from './components/SpendingBreakdown.jsx';
 import SummaryCards from './components/SummaryCards.jsx';
 import Toast from './components/Toast.jsx';
 import { PAGE_SIZE } from './constants.js';
+import { useCategories } from './hooks/useCategories.js';
 import { useDebounce } from './hooks/useDebounce.js';
 import { formatDate } from './utils/format.js';
 
@@ -25,6 +26,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [reloadKey, setReloadKey] = useState(0); // bump to refetch after a change
 
+  const categories = useCategories();
   const search = useDebounce(filters.search, 350);
   const { category, from, to, sort } = filters;
   const rangeInvalid = Boolean(from && to && from > to);
@@ -125,7 +127,12 @@ export default function App() {
 
       <main className="layout">
         <aside className="sidebar">
-          <ExpenseForm editing={editing} onSubmit={handleSubmit} onCancel={() => setEditing(null)} />
+          <ExpenseForm
+            editing={editing}
+            categories={categories}
+            onSubmit={handleSubmit}
+            onCancel={() => setEditing(null)}
+          />
           <SpendingBreakdown summary={summary} />
         </aside>
 
@@ -133,6 +140,7 @@ export default function App() {
           <h2>Expenses</h2>
           <ExpenseFilters
             filters={filters}
+            categories={categories}
             onChange={handleFiltersChange}
             onReset={() => handleFiltersChange(INITIAL_FILTERS)}
           />

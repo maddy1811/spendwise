@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CATEGORIES, MAX_NOTE_LENGTH } from '../constants.js';
+import { MAX_NOTE_LENGTH } from '../constants.js';
 import { toInputDate, todayISO } from '../utils/format.js';
 import { validateExpense } from '../utils/validateExpense.js';
 
@@ -17,7 +17,7 @@ const toFormValues = (expense) => ({
  * Used for both "add" and "edit". `onSubmit` must return a promise; if it
  * rejects with field details from the API, they are shown next to the inputs.
  */
-export default function ExpenseForm({ editing, onSubmit, onCancel }) {
+export default function ExpenseForm({ editing, categories, onSubmit, onCancel }) {
   const [values, setValues] = useState(emptyValues);
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -39,7 +39,7 @@ export default function ExpenseForm({ editing, onSubmit, onCancel }) {
   async function handleSubmit(event) {
     event.preventDefault();
     setFormError('');
-    const clientErrors = validateExpense(values);
+    const clientErrors = validateExpense(values, categories);
     if (Object.keys(clientErrors).length > 0) {
       setErrors(clientErrors);
       return;
@@ -99,7 +99,7 @@ export default function ExpenseForm({ editing, onSubmit, onCancel }) {
       <div className="field">
         <label htmlFor="expense-category">Category</label>
         <select {...fieldProps('category')}>
-          {CATEGORIES.map((c) => (
+          {categories.map((c) => (
             <option key={c} value={c}>
               {c}
             </option>

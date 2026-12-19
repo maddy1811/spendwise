@@ -1,6 +1,6 @@
-import { CATEGORIES, SORT_OPTIONS } from '../constants.js';
+import { SORT_OPTIONS } from '../constants.js';
 
-export default function ExpenseFilters({ filters, onChange, onReset }) {
+export default function ExpenseFilters({ filters, categories, onChange, onReset }) {
   const update = (event) => onChange({ ...filters, [event.target.name]: event.target.value });
   const isFiltered = filters.search || filters.category || filters.from || filters.to;
   const rangeInvalid = filters.from && filters.to && filters.from > filters.to;
@@ -18,7 +18,7 @@ export default function ExpenseFilters({ filters, onChange, onReset }) {
       />
       <select name="category" value={filters.category} onChange={update} aria-label="Filter by category">
         <option value="">All categories</option>
-        {CATEGORIES.map((c) => (
+        {categories.map((c) => (
           <option key={c} value={c}>
             {c}
           </option>

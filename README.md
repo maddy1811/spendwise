@@ -62,7 +62,7 @@ spendwise/
     │   ├── App.jsx           # state, data fetching, top-level layout
     │   ├── api/              # fetch wrapper (ApiError) + expense endpoints
     │   ├── components/       # ExpenseForm, ExpenseList, ExpenseFilters, SummaryCards, ...
-    │   ├── hooks/useDebounce.js
+    │   ├── hooks/            # useDebounce, useCategories
     │   └── utils/            # formatting + client-side validation
     └── tests/                # client validation tests
 ```
@@ -185,11 +185,22 @@ I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?
 | --- | --- |
 | ![Code0 adding the summary test](docs/screenshots/code0-2-prompt.png) | ![Code0 summary of the new test](docs/screenshots/code0-2-result.png) |
 
+### Task 3: Loading categories from the API
+
+- **What I asked:** to make the form and filter dropdowns load categories from `GET /api/categories`, with the existing list as a fallback and no new libraries.
+- **How Code0 helped:** it traced how categories were used across the client and server, added a `fetchCategories` API helper, and made the filter dropdown load from it with a fallback. Its first draft had a wrong URL (`/api/api/categories`) and a missing import, which it then corrected.
+- **How it was checked:** review showed that the form dropdown had not been changed and that the filter list was empty until the API replied. After the fix, both dropdowns were checked in the browser with the API running, with the API unreachable, and against a stub API that returned an extra category.
+- **Outcome:** the loading logic moved into a `useCategories` hook used once in `App.jsx`, so both dropdowns and the form validation share one list. It starts with the built-in list, so the dropdowns are never empty. All three browser checks passed.
+
+| Prompt | Code0's first draft |
+| --- | --- |
+| ![Code0 prompt for loading categories](docs/screenshots/code0-3-prompt.png) | ![Code0's first draft of the filter change](docs/screenshots/code0-3-change.png) |
+
 ## Known limitations
 
 - **Single user, no authentication.** All expenses are shared. Next step: JWT auth and a `userId` field on each expense, scoped in every query.
 - **One currency (INR).** No multi-currency support or conversion.
 - **Search uses a case-insensitive regex.** That's fine for personal-scale data; a MongoDB text index or Atlas Search would scale better.
 - **Skip/limit pagination** slows down on very large collections; cursor-based pagination would fix that.
-- **Category list is duplicated** in the client `constants.js` (the API exposes `/api/categories`, but the client doesn't fetch it yet).
+- **The client keeps a fallback category list** in `constants.js`. The dropdowns use `/api/categories`, but the fallback and the category colours still need updating by hand when categories change.
 - **No budgets or recurring expenses yet**, and no React component tests (only client validation logic is unit-tested).

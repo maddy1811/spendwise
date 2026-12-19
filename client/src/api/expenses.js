@@ -9,3 +9,5 @@ export const createExpense = (expense) => request('/expenses', { method: 'POST',
 export const updateExpense = (id, expense) => request(`/expenses/${id}`, { method: 'PUT', body: expense });
 
 export const deleteExpense = (id) => request(`/expenses/${id}`, { method: 'DELETE' });
+
+export const fetchCategories = (signal) => request('/categories', { signal });
